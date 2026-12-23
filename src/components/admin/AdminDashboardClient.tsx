@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
+import { AdminShell } from "./AdminShell";
 import {
   ArrowLeft,
   Calendar,
@@ -18,6 +20,7 @@ import {
 import {
   Bar,
   BarChart,
+  CartesianGrid,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -224,9 +227,9 @@ export function AdminDashboardClient() {
   if (!session) {
     return (
       <div className="min-h-screen bg-[#F5F4F0] text-[#191919] flex items-center justify-center p-6">
-        <div className="w-full max-w-md bg-[#FFFFFF] border border-[#E7E5E0] p-8 sm:p-10 space-y-8">
+        <div className="w-full max-w-md bg-[#FFFFFF] border border-[#ECEAE4] rounded-3xl shadow-[0_40px_90px_-50px_rgba(25,25,25,0.35)] p-8 sm:p-10 space-y-8">
           <div className="space-y-2.5">
-            <Lock className="w-5 h-5 text-[#A88964]" />
+            <span className="w-11 h-11 rounded-xl bg-[#191919] grid place-items-center"><Lock className="w-5 h-5 text-[#D6B892]" /></span>
             <h1 className="font-display text-3xl tracking-[-0.025em]">
               Eternal Realty CRM
             </h1>
@@ -240,7 +243,7 @@ export function AdminDashboardClient() {
             <div>
               <label
                 htmlFor="admin-role"
-                className="block text-[11px] uppercase tracking-[0.12em] text-[#858585] mb-2"
+                className="block text-[12px] font-medium text-[#858585] mb-2"
               >
                 Role Context
               </label>
@@ -248,7 +251,7 @@ export function AdminDashboardClient() {
                 id="admin-role"
                 value={selectedRole}
                 onChange={(e) => setSelectedRole(e.target.value as AdminRole)}
-                className="w-full bg-[#F5F4F0] border border-[#E7E5E0] px-3 py-2.5 text-sm focus:border-[#191919] focus:outline-none"
+                className="w-full bg-[#F5F4F0] border border-[#E7E5E0] rounded-xl px-3.5 h-11 text-sm focus:border-[#191919] focus:outline-none transition-colors"
               >
                 <option value="SUPER_ADMIN">Super Admin (Full Access)</option>
                 <option value="ADMIN">Admin (Inventory + Export)</option>
@@ -260,7 +263,7 @@ export function AdminDashboardClient() {
             <div>
               <label
                 htmlFor="admin-pass"
-                className="block text-[11px] uppercase tracking-[0.12em] text-[#858585] mb-2"
+                className="block text-[12px] font-medium text-[#858585] mb-2"
               >
                 Access Passcode
               </label>
@@ -271,7 +274,7 @@ export function AdminDashboardClient() {
                 value={passcode}
                 onChange={(e) => setPasscode(e.target.value)}
                 placeholder="Enter passcode"
-                className="w-full border-b border-[#E7E5E0] focus:border-[#191919] py-3 text-sm bg-transparent focus:outline-none"
+                className="w-full border border-[#E7E5E0] rounded-xl px-3.5 h-11 focus:border-[#191919] text-sm bg-transparent focus:outline-none transition-colors"
               />
             </div>
 
@@ -279,7 +282,7 @@ export function AdminDashboardClient() {
 
             <button
               type="submit"
-              className="w-full h-11 bg-[#191919] text-[#FFFFFF] text-xs uppercase tracking-[0.1em] font-medium hover:bg-[#454545] cursor-pointer"
+              className="w-full h-11 rounded-xl bg-[#191919] text-[#FFFFFF] text-sm font-medium hover:bg-[#353535] cursor-pointer transition-colors"
             >
               Sign In
             </button>
@@ -318,91 +321,24 @@ export function AdminDashboardClient() {
   });
 
   return (
-    <div className="min-h-screen bg-[#F5F4F0] text-[#191919]">
-      <header className="bg-[#FFFFFF] border-b border-[#E7E5E0]">
-        <div className="mx-[8px] md:mx-[16px] px-5 py-4 flex flex-wrap items-center justify-between gap-4 border-x border-[#E7E5E0]">
-          <div className="flex flex-wrap items-center gap-4">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.08em] text-[#858585] hover:text-[#191919]"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" /> Public Site
-            </Link>
-            <span className="font-display text-lg tracking-[-0.025em] uppercase">
-              Eternal Realty · CRM
-            </span>
-            <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.1em] px-2 py-0.5 border border-[#A88964] text-[#A88964]">
-              <Shield className="w-3 h-3" /> {session.role}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={fetchOverview}
-              className="inline-flex items-center gap-1.5 px-3 h-9 border border-[#E7E5E0] text-[11px] uppercase tracking-[0.08em] cursor-pointer hover:border-[#191919]"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-              Refresh
-            </button>
-            {canExport && (
-              <a
-                href="/api/leads/export"
-                className="inline-flex items-center gap-1.5 px-3.5 h-9 bg-[#191919] text-[#FFFFFF] text-[11px] uppercase tracking-[0.08em] font-medium"
-              >
-                <Download className="w-3.5 h-3.5" /> Export CSV
-              </a>
-            )}
-            <button
-              type="button"
-              onClick={handleSignOut}
-              aria-label="Sign out"
-              className="inline-flex items-center gap-1.5 px-3 h-9 border border-[#E7E5E0] text-[11px] uppercase tracking-[0.08em] text-[#858585] hover:text-[#191919] cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" /> Sign Out
-            </button>
-          </div>
-        </div>
-
-        <nav
-          aria-label="Admin sections"
-          className="mx-[8px] md:mx-[16px] px-5 border-x border-[#E7E5E0] flex gap-6 overflow-x-auto text-[11px] uppercase tracking-[0.09em]"
-        >
-          {(
-            [
-              ["overview", "Overview"],
-              ["leads", "Leads"],
-              ["projects", "Projects"],
-              ["inventory", "Properties & Inventory"],
-              ["visits", "Site Visits"],
-              ["whatsapp", "WhatsApp"],
-              ["team", "Sales Team"],
-              ["analytics", "Analytics"],
-              ["media", "Media & Brochures"],
-              ["settings", "Settings"],
-            ] as [AdminTab, string][]
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setTab(key)}
-              className={`py-3.5 border-b-2 whitespace-nowrap cursor-pointer transition-colors ${
-                tab === key
-                  ? "border-[#191919] text-[#191919] font-medium"
-                  : "border-transparent text-[#858585] hover:text-[#191919]"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
-      </header>
-
-      <main className="swiss-shell px-5 md:px-8 py-8 space-y-8 min-h-[calc(100vh-120px)]">
-        <div className="bg-[#FFFFFF] border border-[#E7E5E0] px-5 py-3 text-xs text-[#454545] flex flex-wrap items-center justify-between gap-2">
+    <AdminShell
+      tab={tab}
+      onTabChange={setTab}
+      session={session}
+      badges={{
+        leads: data?.metrics.newEnquiries ?? 0,
+        visits: data?.metrics.visitRequests ?? 0,
+      }}
+      loading={loading}
+      onRefresh={fetchOverview}
+      canExport={canExport}
+      onSignOut={handleSignOut}
+    >
+      <div className="space-y-6">
+        <div className="bg-[#FFFFFF] border border-[#ECEAE4] rounded-2xl shadow-[0_1px_2px_rgba(25,25,25,0.03)] px-5 py-3 text-xs text-[#454545] flex flex-wrap items-center justify-between gap-2">
           <span>
             <strong>Demo Persistence Active:</strong> Records marked{" "}
-            <span className="uppercase text-[10px] border border-[#E7E5E0] px-1.5 py-0.5">
+            <span className="text-[11px] border border-[#E7E5E0] px-1.5 py-0.5 rounded-full font-medium">
               Demo
             </span>{" "}
             are local sample seeds; enquiries submitted on the website persist in{" "}
@@ -420,7 +356,7 @@ export function AdminDashboardClient() {
         {!data ? (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="h-24 bg-[#FFFFFF] border border-[#E7E5E0] animate-pulse" />
+              <div key={n} className="h-24 bg-[#FFFFFF] border border-[#ECEAE4] rounded-2xl shadow-[0_1px_2px_rgba(25,25,25,0.03)] animate-pulse" />
             ))}
           </div>
         ) : (
@@ -428,7 +364,7 @@ export function AdminDashboardClient() {
             {/* 1. OVERVIEW */}
             {tab === "overview" && (
               <div className="space-y-8">
-                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-px bg-[#E7E5E0] border border-[#E7E5E0]">
+                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
                   {[
                     ["Total Leads", data.metrics.totalEnquiries],
                     ["New Leads", data.metrics.newEnquiries],
@@ -438,11 +374,11 @@ export function AdminDashboardClient() {
                     ["Booked", data.metrics.bookings],
                     ["Conversion", `${data.metrics.conversionRate}%`],
                   ].map(([label, val]) => (
-                    <div key={label} className="bg-[#FFFFFF] p-5 space-y-1.5">
-                      <span className="block text-[10px] uppercase tracking-[0.1em] text-[#858585]">
+                    <div key={label} className="bg-white rounded-2xl border border-[#ECEAE4] p-5 space-y-2 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-18px_rgba(25,25,25,0.3)]">
+                      <span className="block text-[12px] text-[#858585]">
                         {label}
                       </span>
-                      <span className="block font-display text-3xl tabular-nums">
+                      <span className="block font-display font-semibold text-[32px] leading-none tracking-[-0.03em] tabular-nums">
                         {val}
                       </span>
                     </div>
@@ -450,28 +386,48 @@ export function AdminDashboardClient() {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                  <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#E7E5E0] p-6 space-y-4">
+                  <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#ECEAE4] rounded-2xl shadow-[0_1px_2px_rgba(25,25,25,0.03)] p-6 space-y-4">
                     <h2 className="font-display text-lg">Lead Source Distribution</h2>
                     <div className="h-[250px]">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={data.sources}>
+                          <CartesianGrid vertical={false} stroke="#EFEDE8" />
                           <XAxis
                             dataKey="name"
-                            tick={{ fontSize: 10 }}
+                            tick={{ fontSize: 11, fill: "#858585" }}
+                            tickLine={false}
+                            axisLine={false}
                             interval={0}
-                            angle={-12}
-                            textAnchor="end"
-                            height={54}
+                            height={36}
                           />
-                          <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                          <Tooltip />
-                          <Bar dataKey="count" fill="#191919" />
+                          <YAxis
+                            allowDecimals={false}
+                            tick={{ fontSize: 11, fill: "#858585" }}
+                            tickLine={false}
+                            axisLine={false}
+                            width={28}
+                          />
+                          <Tooltip
+                            cursor={{ fill: "rgba(25,25,25,0.04)" }}
+                            contentStyle={{
+                              borderRadius: 12,
+                              border: "1px solid #E7E5E0",
+                              boxShadow: "0 12px 30px -16px rgba(25,25,25,0.35)",
+                              fontSize: 12,
+                            }}
+                          />
+                          <Bar
+                            dataKey="count"
+                            fill="#191919"
+                            radius={[8, 8, 0, 0]}
+                            maxBarSize={44}
+                          />
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
                   </div>
 
-                  <div className="lg:col-span-5 bg-[#FFFFFF] border border-[#E7E5E0] p-6 space-y-4">
+                  <div className="lg:col-span-5 bg-[#FFFFFF] border border-[#ECEAE4] rounded-2xl shadow-[0_1px_2px_rgba(25,25,25,0.03)] p-6 space-y-4">
                     <div className="flex items-center justify-between">
                       <h2 className="font-display text-lg">High-Priority Queue</h2>
                       <button
@@ -523,14 +479,14 @@ export function AdminDashboardClient() {
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder="Search name, phone, source, config..."
-                      className="w-full bg-[#FFFFFF] border border-[#E7E5E0] pl-9 pr-4 h-10 text-sm focus:border-[#191919] focus:outline-none"
+                      className="w-full bg-[#FFFFFF] border border-[#E7E5E0] rounded-xl pl-9 pr-4 h-10 text-sm focus:border-[#191919] focus:outline-none"
                     />
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <select
                       value={statusFilter}
                       onChange={(e) => setStatusFilter(e.target.value)}
-                      className="bg-[#FFFFFF] border border-[#E7E5E0] px-3 h-10 text-xs"
+                      className="bg-[#FFFFFF] border border-[#E7E5E0] rounded-xl px-3 h-10 text-xs"
                     >
                       <option value="All">All Statuses</option>
                       {LEAD_STATUSES.map((s) => (
@@ -542,7 +498,7 @@ export function AdminDashboardClient() {
                     <select
                       value={priorityFilter}
                       onChange={(e) => setPriorityFilter(e.target.value)}
-                      className="bg-[#FFFFFF] border border-[#E7E5E0] px-3 h-10 text-xs"
+                      className="bg-[#FFFFFF] border border-[#E7E5E0] rounded-xl px-3 h-10 text-xs"
                     >
                       <option value="All">All Priorities</option>
                       <option value="High">High</option>
@@ -552,7 +508,7 @@ export function AdminDashboardClient() {
                     <select
                       value={sourceFilter}
                       onChange={(e) => setSourceFilter(e.target.value)}
-                      className="bg-[#FFFFFF] border border-[#E7E5E0] px-3 h-10 text-xs"
+                      className="bg-[#FFFFFF] border border-[#E7E5E0] rounded-xl px-3 h-10 text-xs"
                     >
                       <option value="All">All Sources</option>
                       {data.sources.map((s) => (
@@ -564,9 +520,9 @@ export function AdminDashboardClient() {
                   </div>
                 </div>
 
-                <div className="bg-[#FFFFFF] border border-[#E7E5E0] overflow-x-auto">
+                <div className="bg-[#FFFFFF] border border-[#ECEAE4] rounded-2xl shadow-[0_1px_2px_rgba(25,25,25,0.03)] overflow-x-auto">
                   <table className="w-full text-sm text-left min-w-[860px]">
-                    <thead className="border-b border-[#E7E5E0] text-[10px] uppercase tracking-[0.12em] text-[#858585]">
+                    <thead className="border-b border-[#E7E5E0] text-[12px] font-medium text-[#858585]">
                       <tr>
                         <th className="py-3.5 px-4">Prospect</th>
                         <th className="py-3.5 px-4">Configuration</th>
@@ -588,7 +544,7 @@ export function AdminDashboardClient() {
                             <p className="font-medium flex items-center gap-2">
                               {lead.fullName}
                               {lead.isDemo && (
-                                <span className="text-[9px] uppercase px-1.5 py-0.5 border border-[#E7E5E0] text-[#858585]">
+                                <span className="text-[11px] px-1.5 py-0.5 border border-[#E7E5E0] text-[#858585] rounded-full font-medium">
                                   Demo
                                 </span>
                               )}
@@ -625,7 +581,7 @@ export function AdminDashboardClient() {
 
             {/* 3. PROJECTS */}
             {tab === "projects" && (
-              <div className="bg-[#FFFFFF] border border-[#E7E5E0] p-6 md:p-8 space-y-6">
+              <div className="bg-[#FFFFFF] border border-[#ECEAE4] rounded-2xl shadow-[0_1px_2px_rgba(25,25,25,0.03)] p-6 md:p-8 space-y-6">
                 <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E7E5E0] pb-6">
                   <div>
                     <span className="text-[10px] uppercase tracking-[0.12em] text-[#A88964]">
@@ -674,9 +630,9 @@ export function AdminDashboardClient() {
 
             {/* 4. INVENTORY */}
             {tab === "inventory" && (
-              <div className="bg-[#FFFFFF] border border-[#E7E5E0] overflow-x-auto">
+              <div className="bg-[#FFFFFF] border border-[#ECEAE4] rounded-2xl shadow-[0_1px_2px_rgba(25,25,25,0.03)] overflow-x-auto">
                 <table className="w-full text-sm text-left min-w-[720px]">
-                  <thead className="border-b border-[#E7E5E0] text-[10px] uppercase tracking-[0.12em] text-[#858585]">
+                  <thead className="border-b border-[#E7E5E0] text-[12px] font-medium text-[#858585]">
                     <tr>
                       <th className="py-3.5 px-4">Configuration</th>
                       <th className="py-3.5 px-4">Category</th>
@@ -698,7 +654,7 @@ export function AdminDashboardClient() {
                             onChange={(e) =>
                               handleUpdateUnit(u.id, e.target.value as UnitStatus)
                             }
-                            className="bg-[#F5F4F0] border border-[#E7E5E0] px-3 py-1.5 text-xs"
+                            className="bg-[#F5F4F0] border border-[#E7E5E0] rounded-lg px-3 py-1.5 text-xs"
                           >
                             <option value="Enquire">Enquire</option>
                             <option value="Available">Available</option>
@@ -722,7 +678,7 @@ export function AdminDashboardClient() {
                     Requests remain unconfirmed until explicitly confirmed by the
                     sales desk.
                   </p>
-                  <div className="inline-flex border border-[#E7E5E0] bg-[#FFFFFF]">
+                  <div className="inline-flex border border-[#E7E5E0] bg-[#FFFFFF] rounded-xl overflow-hidden">
                     <button
                       type="button"
                       onClick={() => setVisitView("list")}
@@ -747,9 +703,9 @@ export function AdminDashboardClient() {
                 </div>
 
                 {visitView === "list" ? (
-                  <div className="bg-[#FFFFFF] border border-[#E7E5E0] overflow-x-auto">
+                  <div className="bg-[#FFFFFF] border border-[#ECEAE4] rounded-2xl shadow-[0_1px_2px_rgba(25,25,25,0.03)] overflow-x-auto">
                     <table className="w-full text-sm text-left min-w-[760px]">
-                      <thead className="border-b border-[#E7E5E0] text-[10px] uppercase tracking-[0.12em] text-[#858585]">
+                      <thead className="border-b border-[#E7E5E0] text-[12px] font-medium text-[#858585]">
                         <tr>
                           <th className="py-3.5 px-4">Visitor</th>
                           <th className="py-3.5 px-4">Requested Slot</th>
@@ -805,7 +761,7 @@ export function AdminDashboardClient() {
                                     onClick={() =>
                                       handleUpdateVisit(v.id, "Cancelled")
                                     }
-                                    className="px-3 py-1.5 border border-[#E7E5E0] text-[10px] uppercase tracking-[0.08em] cursor-pointer hover:border-[#191919]"
+                                    className="px-3 py-1.5 border border-[#E7E5E0] text-[12px] cursor-pointer hover:border-[#191919] rounded-lg font-medium"
                                   >
                                     Cancel
                                   </button>
@@ -821,7 +777,7 @@ export function AdminDashboardClient() {
                     {visitsByDate.map(([date, items]) => (
                       <div
                         key={date}
-                        className="bg-[#FFFFFF] border border-[#E7E5E0] p-5 space-y-4"
+                        className="bg-[#FFFFFF] border border-[#ECEAE4] rounded-2xl shadow-[0_1px_2px_rgba(25,25,25,0.03)] p-5 space-y-4"
                       >
                         <div className="flex items-center justify-between border-b border-[#E7E5E0] pb-3">
                           <span className="font-display text-lg tabular-nums">
@@ -860,7 +816,7 @@ export function AdminDashboardClient() {
             {/* 6. WHATSAPP AUTOMATION */}
             {tab === "whatsapp" && (
               <div className="space-y-4">
-                <div className="bg-[#FFFFFF] border border-[#E7E5E0] p-5 flex flex-wrap items-center justify-between gap-4 text-xs">
+                <div className="bg-[#FFFFFF] border border-[#ECEAE4] rounded-2xl shadow-[0_1px_2px_rgba(25,25,25,0.03)] p-5 flex flex-wrap items-center justify-between gap-4 text-xs">
                   <div>
                     <p className="font-medium text-sm">
                       Meta WhatsApp Cloud API Adapter
@@ -871,12 +827,12 @@ export function AdminDashboardClient() {
                         : "Credentials not configured — running in honest Demo Log mode (no real messages sent)."}
                     </p>
                   </div>
-                  <span className="uppercase tracking-[0.1em] px-2.5 py-1 border border-[#E7E5E0]">
+                  <span className="px-2.5 py-1 border border-[#E7E5E0] rounded-full font-medium">
                     {data.whatsappConfigured ? "Connected" : "Awaiting Credentials"}
                   </span>
                 </div>
 
-                <div className="bg-[#FFFFFF] border border-[#E7E5E0] divide-y divide-[#E7E5E0]">
+                <div className="bg-[#FFFFFF] border border-[#ECEAE4] rounded-2xl shadow-[0_1px_2px_rgba(25,25,25,0.03)] divide-y divide-[#E7E5E0]">
                   {data.whatsappLogs.map((log) => (
                     <div
                       key={log.id}
@@ -897,7 +853,7 @@ export function AdminDashboardClient() {
                         </div>
                       </div>
                       <div className="text-right shrink-0">
-                        <span className="text-[10px] uppercase tracking-[0.1em] px-2 py-0.5 border border-[#E7E5E0] text-[#858585]">
+                        <span className="text-[11px] px-2 py-0.5 border border-[#E7E5E0] text-[#858585] rounded-full font-medium">
                           {log.status}
                         </span>
                         <p className="text-[11px] text-[#858585] mt-1 tabular-nums">
@@ -916,11 +872,11 @@ export function AdminDashboardClient() {
                 {data.repPerformance.map((rep) => (
                   <div
                     key={rep.rep}
-                    className="bg-[#FFFFFF] border border-[#E7E5E0] p-6 space-y-4"
+                    className="bg-[#FFFFFF] border border-[#ECEAE4] rounded-2xl shadow-[0_1px_2px_rgba(25,25,25,0.03)] p-6 space-y-4"
                   >
                     <div className="flex items-center justify-between">
                       <h2 className="font-display text-2xl">{rep.rep}</h2>
-                      <span className="text-[10px] uppercase tracking-[0.1em] px-2 py-0.5 border border-[#E7E5E0] text-[#858585]">
+                      <span className="text-[11px] px-2 py-0.5 border border-[#E7E5E0] text-[#858585] rounded-full font-medium">
                         Active Desk
                       </span>
                     </div>
@@ -948,7 +904,7 @@ export function AdminDashboardClient() {
             {/* 8. ANALYTICS */}
             {tab === "analytics" && (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="bg-[#FFFFFF] border border-[#E7E5E0] p-6 space-y-4">
+                <div className="bg-[#FFFFFF] border border-[#ECEAE4] rounded-2xl shadow-[0_1px_2px_rgba(25,25,25,0.03)] p-6 space-y-4">
                   <h2 className="font-display text-lg">
                     Configuration Demand
                   </h2>
@@ -963,7 +919,7 @@ export function AdminDashboardClient() {
                     </ResponsiveContainer>
                   </div>
                 </div>
-                <div className="bg-[#FFFFFF] border border-[#E7E5E0] p-6 space-y-4">
+                <div className="bg-[#FFFFFF] border border-[#ECEAE4] rounded-2xl shadow-[0_1px_2px_rgba(25,25,25,0.03)] p-6 space-y-4">
                   <h2 className="font-display text-lg">
                     Pipeline Status Distribution
                   </h2>
@@ -983,7 +939,7 @@ export function AdminDashboardClient() {
 
             {/* 9. MEDIA & BROCHURES */}
             {tab === "media" && (
-              <div className="bg-[#FFFFFF] border border-[#E7E5E0] divide-y divide-[#E7E5E0]">
+              <div className="bg-[#FFFFFF] border border-[#ECEAE4] rounded-2xl shadow-[0_1px_2px_rgba(25,25,25,0.03)] divide-y divide-[#E7E5E0]">
                 {data.documents.map((doc) => (
                   <div
                     key={doc.id}
@@ -995,7 +951,7 @@ export function AdminDashboardClient() {
                         {doc.kind} · {doc.configuration}
                       </p>
                     </div>
-                    <span className="text-[10px] uppercase tracking-[0.1em] px-2.5 py-1 border border-[#E7E5E0] text-[#858585] self-start">
+                    <span className="text-[11px] px-2.5 py-1 border border-[#E7E5E0] text-[#858585] self-start rounded-full font-medium">
                       {doc.status}
                     </span>
                   </div>
@@ -1006,7 +962,7 @@ export function AdminDashboardClient() {
             {/* 10. SETTINGS */}
             {tab === "settings" && (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="bg-[#FFFFFF] border border-[#E7E5E0] p-6 space-y-4">
+                <div className="bg-[#FFFFFF] border border-[#ECEAE4] rounded-2xl shadow-[0_1px_2px_rgba(25,25,25,0.03)] p-6 space-y-4">
                   <h2 className="font-display text-xl">
                     Configurable Lead Scoring Rules
                   </h2>
@@ -1020,7 +976,7 @@ export function AdminDashboardClient() {
                   </div>
                 </div>
 
-                <div className="bg-[#FFFFFF] border border-[#E7E5E0] p-6 space-y-4 text-sm">
+                <div className="bg-[#FFFFFF] border border-[#ECEAE4] rounded-2xl shadow-[0_1px_2px_rgba(25,25,25,0.03)] p-6 space-y-4 text-sm">
                   <h2 className="font-display text-xl">
                     Production Readiness Checklist
                   </h2>
@@ -1036,16 +992,26 @@ export function AdminDashboardClient() {
             )}
           </>
         )}
-      </main>
+      </div>
 
       {/* Slide-Over Lead Detail Drawer */}
-      {activeLead && (
-        <div
-          className="fixed inset-0 z-50 bg-[#191919]/45 flex justify-end"
+      <AnimatePresence>
+        {activeLead && (
+        <motion.div
+          key="lead-drawer"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+          className="fixed inset-0 z-[80] bg-[#191919]/40 backdrop-blur-[2px] flex justify-end"
           onClick={() => setActiveLead(null)}
         >
-          <aside
-            className="w-full max-w-lg bg-[#FFFFFF] h-full overflow-y-auto p-6 sm:p-8 space-y-6 border-l border-[#E7E5E0]"
+          <motion.aside
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            className="w-full max-w-lg bg-[#FFFFFF] h-full overflow-y-auto p-6 sm:p-8 space-y-6 border-l border-[#E7E5E0] shadow-[-30px_0_80px_-40px_rgba(25,25,25,0.4)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#E7E5E0] pb-5">
@@ -1077,7 +1043,7 @@ export function AdminDashboardClient() {
                       status: e.target.value as LeadStatus,
                     })
                   }
-                  className="w-full bg-[#F5F4F0] border border-[#E7E5E0] px-3 py-2"
+                  className="w-full bg-[#F5F4F0] border border-[#E7E5E0] rounded-lg px-3 py-2"
                 >
                   {LEAD_STATUSES.map((s) => (
                     <option key={s} value={s}>
@@ -1097,7 +1063,7 @@ export function AdminDashboardClient() {
                       assignedRep: e.target.value,
                     })
                   }
-                  className="w-full bg-[#F5F4F0] border border-[#E7E5E0] px-3 py-2"
+                  className="w-full bg-[#F5F4F0] border border-[#E7E5E0] rounded-lg px-3 py-2"
                 >
                   {SALES_REPS.map((r) => (
                     <option key={r} value={r}>
@@ -1151,7 +1117,7 @@ export function AdminDashboardClient() {
                 value={newNote}
                 onChange={(e) => setNewNote(e.target.value)}
                 placeholder="Add internal follow-up note..."
-                className="flex-1 bg-[#F5F4F0] border border-[#E7E5E0] px-3 py-2 text-sm focus:border-[#191919] focus:outline-none"
+                className="flex-1 bg-[#F5F4F0] border border-[#E7E5E0] rounded-lg px-3 py-2 text-sm focus:border-[#191919] focus:outline-none"
               />
               <button
                 type="button"
@@ -1183,9 +1149,10 @@ export function AdminDashboardClient() {
                 ))}
               </ul>
             </div>
-          </aside>
-        </div>
-      )}
-    </div>
+          </motion.aside>
+        </motion.div>
+        )}
+      </AnimatePresence>
+    </AdminShell>
   );
 }
