@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ivory: #f5f4f0;
+  --color-pure: #ffffff;
+  --color-charcoal: #191919;
+  --color-charcoal-deep: #111111;
+  --color-charcoal-soft: #454545;
+  --color-muted-grey: #858585;
+  --color-hairline: #e7e5e0;
+  --color-bronze: #a88964;
+
+  --font-display: var(--font-manrope), "Manrope", system-ui, sans-serif;
+  --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --bg-ivory: #f5f4f0;
+  --bg-white: #ffffff;
+  --ink-primary: #191919;
+  --ink-secondary: #454545;
+  --ink-muted: #858585;
+  --border-hairline: #e7e5e0;
+  --border-dark: rgba(245, 244, 240, 0.14);
+  --accent-bronze: #a88964;
+  --rail-inset: 8px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --rail-inset: 16px;
+  }
+}
+
+html {
+  background-color: var(--bg-ivory);
+  color: var(--ink-primary);
+  scroll-behavior: auto;
+}
+
+body {
+  background-color: var(--bg-ivory);
+  color: var(--ink-primary);
+  font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+::selection {
+  background-color: #191919;
+  color: #f5f4f0;
+}
+
+input,
+textarea,
+select {
+  caret-color: #a88964;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #a88964;
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f5f4f0;
+}
+::-webkit-scrollbar-thumb {
+  background: #191919;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Continuous Exposed Architectural Survey Frame */
+.swiss-shell {
+  margin-left: var(--rail-inset);
+  margin-right: var(--rail-inset);
+  border-left: 1px solid var(--border-hairline);
+  border-right: 1px solid var(--border-hairline);
+}
+
+.swiss-shell-dark {
+  margin-left: var(--rail-inset);
+  margin-right: var(--rail-inset);
+  border-left: 1px solid var(--border-dark);
+  border-right: 1px solid var(--border-dark);
+}
+
+/* Signature 6x6px Bronze CAD Survey Intersection Pin */
+.cad-pin {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background-color: #a88964;
+  pointer-events: none;
+  z-index: 20;
+}
+.cad-pin-tl {
+  top: -3.5px;
+  left: -3.5px;
+}
+.cad-pin-tr {
+  top: -3.5px;
+  right: -3.5px;
+}
+.cad-pin-bl {
+  bottom: -3.5px;
+  left: -3.5px;
+}
+.cad-pin-br {
+  bottom: -3.5px;
+  right: -3.5px;
+}
+
+/* Editorial Warm-Stone Architectural Photo Grade that awakens on hover */
+.editorial-grade-img {
+  filter: brightness(1.02) contrast(1.02) saturate(0.58);
+  transition:
+    filter 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.group:hover .editorial-grade-img,
+.editorial-grade-wrap:hover .editorial-grade-img {
+  filter: brightness(1.03) contrast(1.03) saturate(1);
+}
+
+.editorial-warm-wash {
+  background: linear-gradient(
+    180deg,
+    rgba(245, 244, 240, 0.06) 0%,
+    rgba(168, 137, 100, 0.16) 62%,
+    rgba(25, 25, 25, 0.72) 100%
+  );
+  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.group:hover .editorial-warm-wash,
+.editorial-grade-wrap:hover .editorial-warm-wash {
+  opacity: 0.35;
+}
+
+.swiss-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.swiss-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s cubic-bezier(0.11, 0.72, 0, 1);
+}
+.swiss-link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

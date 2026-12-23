@@ -1,0 +1,175 @@
+// Production PostgreSQL schema for Eternal Realty — Prayag Elysium Platform.
+// The running app uses a persistent local JSON store by default when DATABASE_URL
+// is not provisioned; connect PostgreSQL and run `npx prisma migrate dev` to go live.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  SALES_MANAGER
+  SALES_REP
+}
+
+enum PropertyCategory {
+  RESIDENTIAL
+  COMMERCIAL
+}
+
+enum UnitStatus {
+  AVAILABLE
+  LIMITED
+  RESERVED
+  SOLD
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  SITE_VISIT_REQUESTED
+  SITE_VISIT_SCHEDULED
+  SITE_VISIT_COMPLETED
+  NEGOTIATION
+  BOOKED
+  LOST
+  NURTURE
+}
+
+enum LeadPriority {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum VisitStatus {
+  REQUESTED
+  CONFIRMED
+  RESCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum MessageDirection {
+  OUTBOUND
+  INBOUND
+}
+
+model User {
+  id           String     @id @default(cuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  role         UserRole   @default(SALES_REP)
+  active       Boolean    @default(true)
+  leads        Lead[]     @relation("AssignedLeads")
+  visits       SiteVisit[] @relation("AssignedVisits")
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model PropertyUnit {
+  id              String           @id @default(cuid())
+  projectSlug     String           @default("prayag-elysium")
+  code            String           @unique
+  name            String
+  category        PropertyCategory
+  configuration   String
+  carpetAreaSqFt  Int
+  builtUpSqFt     Int?
+  facing          String?
+  floorBand       String?
+  priceLabel      String           @default("Available on Request")
+  status          UnitStatus       @default(AVAILABLE)
+  highlights      String[]
+  leads           Lead[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model Lead {
+  id                 String        @id @default(cuid())
+  fullName           String
+  mobile             String
+  email              String?
+  interestedProperty String        @default("Prayag Elysium")
+  configuration      String?
+  unitId             String?
+  unit               PropertyUnit? @relation(fields: [unitId], references: [id])
+  budgetRange        String?
+  purchasePurpose    String?
+  timeline           String?
+  source             String
+  status             LeadStatus    @default(NEW)
+  priority           LeadPriority  @default(LOW)
+  score              Int           @default(10)
+  notes              String?
+  followUpAt         DateTime?
+  possibleDuplicate  Boolean       @default(false)
+  consentWhatsApp    Boolean       @default(false)
+  consentTerms       Boolean       @default(true)
+  consentRecordedAt  DateTime      @default(now())
+  assignedToId       String?
+  assignedTo         User?         @relation("AssignedLeads", fields: [assignedToId], references: [id])
+  activities         LeadActivity[]
+  visits             SiteVisit[]
+  whatsappLogs       WhatsAppLog[]
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  @@index([mobile])
+  @@index([status, priority])
+  @@index([createdAt])
+}
+
+model LeadActivity {
+  id          String   @id @default(cuid())
+  leadId      String
+  lead        Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  type        String
+  description String
+  actor       String   @default("System")
+  createdAt   DateTime @default(now())
+}
+
+model SiteVisit {
+  id           String      @id @default(cuid())
+  leadId       String
+  lead         Lead        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  requestedDate DateTime
+  timeSlot     String
+  status       VisitStatus @default(REQUESTED)
+  outcomeNotes String?
+  assignedToId String?
+  assignedTo   User?       @relation("AssignedVisits", fields: [assignedToId], references: [id])
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model DocumentAsset {
+  id           String   @id @default(cuid())
+  title        String
+  kind         String   // BROCHURE | COST_SHEET | FLOOR_PLAN | RERA
+  configuration String?
+  storageKey   String
+  verified     Boolean  @default(false)
+  updatedAt    DateTime @updatedAt
+}
+
+model WhatsAppLog {
+  id          String           @id @default(cuid())
+  leadId      String?
+  lead        Lead?            @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  mobile      String
+  template    String
+  direction   MessageDirection @default(OUTBOUND)
+  status      String           // QUEUED | SENT | DELIVERED | LOGGED_SANDBOX | OPTED_OUT | FAILED
+  payloadJson String
+  createdAt   DateTime         @default(now())
+}
